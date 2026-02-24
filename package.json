@@ -1,0 +1,58 @@
+{
+  "name": "@homestory/config-merge-sdk",
+  "version": "0.0.1",
+  "description": "Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref resolution, pluggable adapters, and CLI scaffolding.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "config-merge-sdk": "./dist/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./adapters": {
+      "import": "./dist/adapters.mjs",
+      "require": "./dist/adapters.cjs",
+      "types": "./dist/adapters.d.ts"
+    },
+    "./plugins": {
+      "import": "./dist/plugins.mjs",
+      "require": "./dist/plugins.cjs",
+      "types": "./dist/plugins.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.3.0",
+    "vitest": "^2.1.0",
+    "prettier": "^3.4.0"
+  },
+  "peerDependencies": {
+    "zod": "^3.23.0",
+    "yaml": "^2.6.0",
+    "@aws-sdk/client-ssm": "^3.700.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": { "optional": true },
+    "yaml": { "optional": true },
+    "@aws-sdk/client-ssm": { "optional": true }
+  },
+  "files": ["dist"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
