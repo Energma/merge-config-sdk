@@ -34,23 +34,31 @@
     "format": "prettier --write \"src/**/*.ts\""
   },
   "devDependencies": {
+    "prettier": "^3.4.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
     "vite-plugin-dts": "^4.3.0",
-    "vitest": "^2.1.0",
-    "prettier": "^3.4.0"
+    "vitest": "^2.1.0"
   },
   "peerDependencies": {
-    "zod": "^3.23.0",
-    "yaml": "^2.6.0",
-    "@aws-sdk/client-ssm": "^3.700.0"
+    "@aws-sdk/client-ssm": "^3.700.0",
+    "yaml": "^2.8.2",
+    "zod": "^3.23.0"
   },
   "peerDependenciesMeta": {
-    "zod": { "optional": true },
-    "yaml": { "optional": true },
-    "@aws-sdk/client-ssm": { "optional": true }
+    "zod": {
+      "optional": true
+    },
+    "yaml": {
+      "optional": true
+    },
+    "@aws-sdk/client-ssm": {
+      "optional": true
+    }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
