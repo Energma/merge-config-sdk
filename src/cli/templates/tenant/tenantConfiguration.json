@@ -1,0 +1,4 @@
+{
+  "tenantName": "{{tenantName}}",
+  "availableRoutes": ["/support"]
+}

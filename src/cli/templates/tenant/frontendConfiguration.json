@@ -1,0 +1,11 @@
+{
+  "navigation": {
+    "logoUrl": "",
+    "loginCTA": true,
+    "links": []
+  },
+  "footer": {
+    "links": [],
+    "websiteUrl": "{{tenantName}}.example.com"
+  }
+}
