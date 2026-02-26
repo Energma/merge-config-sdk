@@ -10,9 +10,9 @@ beforeAll(() => {
   // _base/
   mkdirSync(join(TMP, '_base'), { recursive: true });
   writeFileSync(
-    join(TMP, '_base', 'tenantConfiguration.json'),
+    join(TMP, '_base', 'targetConfiguration.json'),
     JSON.stringify({
-      tenantName: 'base',
+      targetName: 'base',
       extraFlags: ['default'],
       availableRoutes: ['/support'],
     }),
@@ -44,15 +44,15 @@ beforeAll(() => {
   writeFileSync(join(TMP, 'env', 'dev.json'), JSON.stringify({ s3Bucket: 'dev-bucket', apiUrl: 'http://dev.api' }));
   writeFileSync(join(TMP, 'env', 'prod.json'), JSON.stringify({ s3Bucket: 'prod-bucket', apiUrl: 'http://prod.api' }));
 
-  // tenants/acme/
-  mkdirSync(join(TMP, 'tenants', 'acme', 'environment'), { recursive: true });
-  mkdirSync(join(TMP, 'tenants', 'acme', 'pages'), { recursive: true });
+  // targets/acme/
+  mkdirSync(join(TMP, 'targets', 'acme', 'environment'), { recursive: true });
+  mkdirSync(join(TMP, 'targets', 'acme', 'pages'), { recursive: true });
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'tenantConfiguration.json'),
-    JSON.stringify({ tenantName: 'Acme Corp', availableRoutes: ['/support', '/about'] }),
+    join(TMP, 'targets', 'acme', 'targetConfiguration.json'),
+    JSON.stringify({ targetName: 'Acme Corp', availableRoutes: ['/support', '/about'] }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'frontendConfiguration.json'),
+    join(TMP, 'targets', 'acme', 'frontendConfiguration.json'),
     JSON.stringify({
       navigation: { logoUrl: 'acme-logo.png', loginCTA: true },
       footer: { websiteUrl: 'acme.example.com' },
@@ -60,23 +60,23 @@ beforeAll(() => {
     }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'backendConfiguration.json'),
+    join(TMP, 'targets', 'acme', 'backendConfiguration.json'),
     JSON.stringify({ featureFlags: { betaFeature: true } }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'environment', 'dev.json'),
+    join(TMP, 'targets', 'acme', 'environment', 'dev.json'),
     JSON.stringify({ debug: true }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'pages', 'support.json'),
+    join(TMP, 'targets', 'acme', 'pages', 'support.json'),
     JSON.stringify({ h1: 'Acme Support', formEnabled: true }),
   );
 
-  // tenants/beta/
-  mkdirSync(join(TMP, 'tenants', 'beta'), { recursive: true });
+  // targets/beta/
+  mkdirSync(join(TMP, 'targets', 'beta'), { recursive: true });
   writeFileSync(
-    join(TMP, 'tenants', 'beta', 'tenantConfiguration.json'),
-    JSON.stringify({ tenantName: 'Beta Inc' }),
+    join(TMP, 'targets', 'beta', 'targetConfiguration.json'),
+    JSON.stringify({ targetName: 'Beta Inc' }),
   );
 });
 
@@ -85,19 +85,19 @@ afterAll(() => {
 });
 
 describe('Integration: full pipeline', () => {
-  it('builds complete multi-tenant config with correct merge order', async () => {
+  it('builds complete multi-target config with correct merge order', async () => {
     const config = await buildConfig({
       configDir: TMP,
       environment: 'dev',
     });
 
-    // Both tenants present
+    // Both targets present
     expect(Object.keys(config).sort()).toEqual(['acme', 'beta']);
 
-    // Acme: tenant overrides merged with base
+    // Acme: target overrides merged with base
     const acme = config.acme;
-    expect(acme.tenantConfiguration).toEqual({
-      tenantName: 'Acme Corp',
+    expect(acme.targetConfiguration).toEqual({
+      targetName: 'Acme Corp',
       extraFlags: ['default'],
       availableRoutes: ['/support', '/about'],
     });
@@ -125,8 +125,8 @@ describe('Integration: full pipeline', () => {
 
     // Beta: minimal override, mostly base
     const beta = config.beta;
-    expect(beta.tenantConfiguration).toEqual({
-      tenantName: 'Beta Inc',
+    expect(beta.targetConfiguration).toEqual({
+      targetName: 'Beta Inc',
       extraFlags: ['default'],
       availableRoutes: ['/support'],
     });
@@ -136,12 +136,12 @@ describe('Integration: full pipeline', () => {
     const config = await createConfigBuilder()
       .setConfigDir(TMP)
       .setEnvironment('dev')
-      .setTenant('acme')
-      .addPlugin(filterPlugin({ include: ['tenantConfiguration', 'frontendConfiguration'] }))
+      .setTarget('acme')
+      .addPlugin(filterPlugin({ include: ['targetConfiguration', 'frontendConfiguration'] }))
       .build();
 
     const acme = config.acme;
-    expect(acme.tenantConfiguration).toBeDefined();
+    expect(acme.targetConfiguration).toBeDefined();
     expect(acme.frontendConfiguration).toBeDefined();
     expect(acme.backendConfiguration).toBeUndefined();
     expect(acme.ssm).toBeUndefined();

@@ -8,21 +8,21 @@ const TMP = join(__dirname, '__test_fixtures_dirloader__');
 beforeAll(() => {
   // _base/
   mkdirSync(join(TMP, '_base'), { recursive: true });
-  writeFileSync(join(TMP, '_base', 'tenantConfiguration.json'), JSON.stringify({ tenantName: 'base', flag: true }));
+  writeFileSync(join(TMP, '_base', 'targetConfiguration.json'), JSON.stringify({ targetName: 'base', flag: true }));
   writeFileSync(join(TMP, '_base', 'frontendConfiguration.json'), JSON.stringify({ nav: { logo: 'default.png' } }));
 
-  // tenants/acme/
-  mkdirSync(join(TMP, 'tenants', 'acme', 'environment'), { recursive: true });
-  mkdirSync(join(TMP, 'tenants', 'acme', 'pages'), { recursive: true });
-  writeFileSync(join(TMP, 'tenants', 'acme', 'tenantConfiguration.json'), JSON.stringify({ tenantName: 'Acme' }));
-  writeFileSync(join(TMP, 'tenants', 'acme', 'frontendConfiguration.json'), JSON.stringify({ nav: { logo: 'acme.png' } }));
-  writeFileSync(join(TMP, 'tenants', 'acme', 'environment', 'dev.json'), JSON.stringify({ apiUrl: 'http://dev.api' }));
-  writeFileSync(join(TMP, 'tenants', 'acme', 'environment', 'prod.json'), JSON.stringify({ apiUrl: 'http://prod.api' }));
-  writeFileSync(join(TMP, 'tenants', 'acme', 'pages', 'support.json'), JSON.stringify({ h1: 'Help' }));
+  // targets/acme/
+  mkdirSync(join(TMP, 'targets', 'acme', 'environment'), { recursive: true });
+  mkdirSync(join(TMP, 'targets', 'acme', 'pages'), { recursive: true });
+  writeFileSync(join(TMP, 'targets', 'acme', 'targetConfiguration.json'), JSON.stringify({ targetName: 'Acme' }));
+  writeFileSync(join(TMP, 'targets', 'acme', 'frontendConfiguration.json'), JSON.stringify({ nav: { logo: 'acme.png' } }));
+  writeFileSync(join(TMP, 'targets', 'acme', 'environment', 'dev.json'), JSON.stringify({ apiUrl: 'http://dev.api' }));
+  writeFileSync(join(TMP, 'targets', 'acme', 'environment', 'prod.json'), JSON.stringify({ apiUrl: 'http://prod.api' }));
+  writeFileSync(join(TMP, 'targets', 'acme', 'pages', 'support.json'), JSON.stringify({ h1: 'Help' }));
 
-  // tenants/beta/
-  mkdirSync(join(TMP, 'tenants', 'beta'), { recursive: true });
-  writeFileSync(join(TMP, 'tenants', 'beta', 'tenantConfiguration.json'), JSON.stringify({ tenantName: 'Beta' }));
+  // targets/beta/
+  mkdirSync(join(TMP, 'targets', 'beta'), { recursive: true });
+  writeFileSync(join(TMP, 'targets', 'beta', 'targetConfiguration.json'), JSON.stringify({ targetName: 'Beta' }));
 
   // env/
   mkdirSync(join(TMP, 'env'), { recursive: true });
@@ -38,14 +38,14 @@ describe('loadDirectory', () => {
   it('loads all JSON files from a directory into a keyed object', async () => {
     const result = await loadDirectory(join(TMP, '_base'));
     expect(result).toEqual({
-      tenantConfiguration: { tenantName: 'base', flag: true },
+      targetConfiguration: { targetName: 'base', flag: true },
       frontendConfiguration: { nav: { logo: 'default.png' } },
     });
   });
 
   it('loads nested subdirectories as nested keys', async () => {
-    const result = await loadDirectory(join(TMP, 'tenants', 'acme'));
-    expect(result.tenantConfiguration).toEqual({ tenantName: 'Acme' });
+    const result = await loadDirectory(join(TMP, 'targets', 'acme'));
+    expect(result.targetConfiguration).toEqual({ targetName: 'Acme' });
     expect(result.frontendConfiguration).toEqual({ nav: { logo: 'acme.png' } });
     expect(result.pages).toEqual({ support: { h1: 'Help' } });
     expect(result.environment).toEqual({
@@ -54,8 +54,8 @@ describe('loadDirectory', () => {
     });
   });
 
-  it('lists tenant directories', async () => {
-    const dirs = await listSubdirectories(join(TMP, 'tenants'));
+  it('lists target directories', async () => {
+    const dirs = await listSubdirectories(join(TMP, 'targets'));
     expect(dirs.sort()).toEqual(['acme', 'beta']);
   });
 });

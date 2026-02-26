@@ -8,16 +8,16 @@ export function registerBuildCommand(cli: CAC): void {
     .option('--env <environment>', 'Target environment')
     .option('--config <dir>', 'Config directory')
     .option('--output <path>', 'Output file path')
-    .option('--tenant <name>', 'Build only this tenant')
+    .option('--target <name>', 'Build only this target')
     .action(async (options) => {
       const fileConfig = await loadConfigFile();
 
       const env = options.env || fileConfig.environment || process.env.NODE_ENV;
       const configDir = options.config || fileConfig.configDir || './configs';
       const output = options.output || fileConfig.output || './full-app.config.json';
-      const tenant = options.tenant;
+      const target = options.target;
       const baseDir = fileConfig.baseDir;
-      const tenantsDir = fileConfig.tenantsDir;
+      const targetsDir = fileConfig.targetsDir;
       const envDir = fileConfig.envDir;
 
       if (!env) {
@@ -30,14 +30,14 @@ export function registerBuildCommand(cli: CAC): void {
           configDir,
           environment: env,
           output,
-          tenant,
+          target,
           baseDir,
-          tenantsDir,
+          targetsDir,
           envDir,
         });
 
-        const tenantCount = Object.keys(result).length;
-        console.log(`Built config for ${tenantCount} tenant(s) -> ${output}`);
+        const targetCount = Object.keys(result).length;
+        console.log(`Built config for ${targetCount} target(s) -> ${output}`);
       } catch (e) {
         console.error(`Build failed: ${(e as Error).message}`);
         process.exit(1);

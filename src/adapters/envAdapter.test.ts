@@ -20,7 +20,7 @@ describe('envAdapter', () => {
     const adapter = envAdapter({ prefix: 'APP_' });
     const result = await adapter.resolve(
       { existing: true },
-      { environment: 'dev', tenantName: 'test' },
+      { environment: 'dev', targetName: 'test' },
     );
 
     expect(result.existing).toBe(true);

@@ -7,13 +7,13 @@ describe('customAdapter', () => {
       name: 'vault',
       priority: 10,
       resolve: async (config, ctx) => {
-        return { ...config, secret: `${ctx.tenantName}-key` };
+        return { ...config, secret: `${ctx.targetName}-key` };
       },
     });
 
     const result = await adapter.resolve(
       { existing: true },
-      { environment: 'dev', tenantName: 'acme' },
+      { environment: 'dev', targetName: 'acme' },
     );
 
     expect(result.existing).toBe(true);

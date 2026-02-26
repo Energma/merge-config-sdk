@@ -5,10 +5,10 @@ import type { DeepMergeOptions } from './merge.types';
 export interface BuildConfigOptions {
   configDir: string;
   baseDir?: string;       // default: '_base'
-  tenantsDir?: string;    // default: 'tenants'
+  targetsDir?: string;    // default: 'targets'
   envDir?: string;        // default: 'env'
   environment: string;
-  tenant?: string;        // build only this tenant
+  target?: string;        // build only this target
   output?: string;        // write to file path
   adapters?: ConfigAdapter[];
   plugins?: ConfigPlugin[];

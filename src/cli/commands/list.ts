@@ -5,30 +5,30 @@ import { loadConfigFile } from '../configFile';
 
 export function registerListCommand(cli: CAC): void {
   cli
-    .command('list tenants', 'List all tenant directories')
+    .command('list', 'List all targets')
     .option('--config <dir>', 'Config directory')
-    .option('--tenants-dir <dir>', 'Tenants subdirectory name')
-    .action(async (options) => {
+    .option('--targets-dir <dir>', 'Targets subdirectory name')
+    .action(async (options: Record<string, string>) => {
       const fileConfig = await loadConfigFile();
 
       const configDir = options.config || fileConfig.configDir || './configs';
-      const tenantsDir = options.tenantsDir || fileConfig.tenantsDir || 'tenants';
+      const targetsDir = options.targetsDir || fileConfig.targetsDir || 'targets';
 
       try {
-        const tenantsPath = join(configDir, tenantsDir);
-        const tenants = await listSubdirectories(tenantsPath);
+        const targetsPath = join(configDir, targetsDir);
+        const targets = await listSubdirectories(targetsPath);
 
-        if (tenants.length === 0) {
-          console.log('No tenants found.');
+        if (targets.length === 0) {
+          console.log('No targets found.');
           return;
         }
 
-        console.log(`Found ${tenants.length} tenant(s):`);
-        for (const tenant of tenants.sort()) {
-          console.log(`  - ${tenant}`);
+        console.log(`Found ${targets.length} target(s):`);
+        for (const target of targets.sort()) {
+          console.log(`  - ${target}`);
         }
       } catch (e) {
-        console.error(`Failed to list tenants: ${(e as Error).message}`);
+        console.error(`Failed to list targets: ${(e as Error).message}`);
         process.exit(1);
       }
     });

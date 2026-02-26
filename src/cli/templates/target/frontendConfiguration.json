@@ -6,6 +6,6 @@
   },
   "footer": {
     "links": [],
-    "websiteUrl": "{{tenantName}}.example.com"
+    "websiteUrl": "{{targetName}}.example.com"
   }
 }

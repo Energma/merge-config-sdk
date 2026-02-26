@@ -1,6 +1,9 @@
 import type { CAC } from 'cac';
 import { join } from 'node:path';
 import { loadDirectory, listSubdirectories } from '../../loader/directoryLoader';
+import { loadConfigFile } from '../configFile';
+import { loadSchema, validateAgainstSchema } from '../../core/schemaValidator';
+import { deepMerge } from '../../core/deepMerge';
 
 function inferType(value: unknown): string {
   if (value === null) return 'null';
@@ -10,32 +13,29 @@ function inferType(value: unknown): string {
 
 function validateShape(
   base: Record<string, unknown>,
-  tenant: Record<string, unknown>,
+  target: Record<string, unknown>,
   path: string = '',
 ): string[] {
   const errors: string[] = [];
 
-  for (const [key, tenantVal] of Object.entries(tenant)) {
+  for (const [key, targetVal] of Object.entries(target)) {
     const fullPath = path ? `${path}.${key}` : key;
     const baseVal = base[key];
 
-    // Skip keys that don't exist in base (tenant-specific additions are OK)
     if (baseVal === undefined) continue;
 
     const baseType = inferType(baseVal);
-    const tenantType = inferType(tenantVal);
+    const targetType = inferType(targetVal);
 
-    // Type mismatch
-    if (baseType !== tenantType && tenantVal !== null) {
-      errors.push(`${fullPath}: expected ${baseType}, got ${tenantType}`);
+    if (baseType !== targetType && targetVal !== null) {
+      errors.push(`${fullPath}: expected ${baseType}, got ${targetType}`);
       continue;
     }
 
-    // Recurse into objects
-    if (baseType === 'object' && tenantType === 'object') {
+    if (baseType === 'object' && targetType === 'object') {
       const nested = validateShape(
         baseVal as Record<string, unknown>,
-        tenantVal as Record<string, unknown>,
+        targetVal as Record<string, unknown>,
         fullPath,
       );
       errors.push(...nested);
@@ -48,37 +48,60 @@ function validateShape(
 export function registerSynthCommand(cli: CAC): void {
   cli
     .command('synth', 'Validate config structure against base schema')
-    .option('--config <dir>', 'Config directory', { default: './configs' })
-    .option('--base-dir <dir>', 'Base config directory name', { default: '_base' })
-    .option('--tenants-dir <dir>', 'Tenants directory name', { default: 'tenants' })
+    .option('--config <dir>', 'Config directory')
+    .option('--base-dir <dir>', 'Base config directory name')
+    .option('--targets-dir <dir>', 'Targets directory name')
     .action(async (options) => {
-      const configDir = options.config;
-      const basePath = join(configDir, options.baseDir);
-      const tenantsPath = join(configDir, options.tenantsDir);
+      const fileConfig = await loadConfigFile();
+
+      const configDir = options.config || fileConfig.configDir || './configs';
+      const baseDir = options.baseDir || fileConfig.baseDir || '_base';
+      const targetsDir = options.targetsDir || fileConfig.targetsDir || 'targets';
+
+      const basePath = join(configDir, baseDir);
+      const targetsPath = join(configDir, targetsDir);
 
       try {
         console.log('Synthesizing config structure...\n');
 
-        // Load base schema
+        // Load base config (defaults)
         const baseConfig = await loadDirectory(basePath);
         console.log(`Base schema loaded from ${basePath}`);
         const baseKeys = Object.keys(baseConfig);
         console.log(`  Sections: ${baseKeys.join(', ')}\n`);
 
-        // Validate each tenant
-        const tenantNames = await listSubdirectories(tenantsPath);
+        // Try to load explicit schema
+        const schema = await loadSchema(basePath);
+        if (schema) {
+          console.log('  Schema file found - validating types + required fields\n');
+        }
+
+        // Validate each target
+        const targetNames = await listSubdirectories(targetsPath);
         let totalErrors = 0;
 
-        for (const tenantName of tenantNames.sort()) {
-          const tenantPath = join(tenantsPath, tenantName);
-          const tenantConfig = await loadDirectory(tenantPath);
+        for (const targetName of targetNames.sort()) {
+          const targetPath = join(targetsPath, targetName);
+          const targetConfig = await loadDirectory(targetPath);
 
-          const errors = validateShape(baseConfig, tenantConfig);
+          const errors: string[] = [];
+
+          if (schema) {
+            // Schema-based validation: merge base + target, then validate
+            const merged = deepMerge(baseConfig, targetConfig);
+            const result = validateAgainstSchema(merged as Record<string, unknown>, schema);
+            for (const err of result.errors) {
+              errors.push(`${err.path}: ${err.message}`);
+            }
+          } else {
+            // Fallback: type-inference validation
+            errors.push(...validateShape(baseConfig, targetConfig));
+          }
 
           if (errors.length === 0) {
-            console.log(`  ✓ ${tenantName} - valid`);
+            console.log(`  ✓ ${targetName} - valid`);
           } else {
-            console.log(`  ✗ ${tenantName} - ${errors.length} error(s):`);
+            console.log(`  ✗ ${targetName} - ${errors.length} error(s):`);
             for (const err of errors) {
               console.log(`      - ${err}`);
             }
@@ -86,7 +109,7 @@ export function registerSynthCommand(cli: CAC): void {
           }
         }
 
-        console.log(`\nSynth complete: ${tenantNames.length} tenant(s), ${totalErrors} error(s)`);
+        console.log(`\nSynth complete: ${targetNames.length} target(s), ${totalErrors} error(s)`);
 
         if (totalErrors > 0) {
           process.exit(1);

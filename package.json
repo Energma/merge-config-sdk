@@ -27,7 +27,7 @@
     }
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && cp -r src/cli/templates dist/templates",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "tsc --noEmit",
@@ -59,7 +59,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "templates"
   ],
   "license": "MIT",
   "engines": {

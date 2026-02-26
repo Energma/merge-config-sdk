@@ -1,6 +1,6 @@
 export interface PluginContext {
   environment: string;
-  tenantName: string;
+  targetName: string;
 }
 
 export interface ConfigPlugin {

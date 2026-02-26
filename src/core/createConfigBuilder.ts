@@ -19,8 +19,8 @@ export class ConfigBuilder {
     return this;
   }
 
-  setTenantsDir(dir: string): this {
-    this.options.tenantsDir = dir;
+  setTargetsDir(dir: string): this {
+    this.options.targetsDir = dir;
     return this;
   }
 
@@ -34,8 +34,8 @@ export class ConfigBuilder {
     return this;
   }
 
-  setTenant(tenant: string): this {
-    this.options.tenant = tenant;
+  setTarget(target: string): this {
+    this.options.target = target;
     return this;
   }
 
@@ -76,9 +76,9 @@ export class ConfigBuilder {
       configDir: this.options.configDir,
       environment: this.options.environment,
       baseDir: this.options.baseDir,
-      tenantsDir: this.options.tenantsDir,
+      targetsDir: this.options.targetsDir,
       envDir: this.options.envDir,
-      tenant: this.options.tenant,
+      target: this.options.target,
       output: this.options.output,
       adapters: this._adapters,
       plugins: this._plugins,

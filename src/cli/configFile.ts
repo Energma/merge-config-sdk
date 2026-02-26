@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 export interface ConfigFileOptions {
   configDir?: string;
   baseDir?: string;
-  tenantsDir?: string;
+  targetsDir?: string;
   envDir?: string;
   environment?: string;
   output?: string;

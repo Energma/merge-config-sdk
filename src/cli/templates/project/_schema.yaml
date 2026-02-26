@@ -1,0 +1,15 @@
+# Config Schema Definition
+# ========================
+# Define expected types and required fields for your configuration.
+#
+# Supported types: string, number, boolean, array, object
+# Append ! to mark a field as required (e.g., string!, number!)
+#
+# Example:
+#   appConfig:
+#     name: string!
+#     version: string!
+#     debug: boolean
+#     port: number
+#     tags: array
+#     metadata: object

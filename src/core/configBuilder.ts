@@ -11,10 +11,10 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
   const {
     configDir,
     baseDir = '_base',
-    tenantsDir = 'tenants',
+    targetsDir = 'targets',
     envDir = 'env',
     environment,
-    tenant,
+    target,
     output,
     adapters = [],
     plugins = [],
@@ -40,29 +40,29 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     }
   }
 
-  // 3. Discover tenant directories
-  const tenantsPath = join(configDir, tenantsDir);
-  let tenantNames = await listSubdirectories(tenantsPath);
+  // 3. Discover target directories
+  const targetsPath = join(configDir, targetsDir);
+  let targetNames = await listSubdirectories(targetsPath);
 
-  if (tenant) {
-    tenantNames = tenantNames.filter((name) => name === tenant);
-    if (tenantNames.length === 0) {
-      throw new Error(`Tenant "${tenant}" not found in ${tenantsPath}`);
+  if (target) {
+    targetNames = targetNames.filter((name) => name === target);
+    if (targetNames.length === 0) {
+      throw new Error(`Target "${target}" not found in ${targetsPath}`);
     }
   }
 
   // 4. Sort adapters by priority
   const sortedAdapters = [...adapters].sort((a, b) => a.priority - b.priority);
 
-  // 5. Build each tenant
+  // 5. Build each target
   const result: ConfigOutput = {};
 
-  for (const tenantName of tenantNames) {
-    const tenantPath = join(tenantsPath, tenantName);
-    const tenantConfig = await loadDirectory(tenantPath);
+  for (const targetName of targetNames) {
+    const targetPath = join(targetsPath, targetName);
+    const targetConfig = await loadDirectory(targetPath);
 
-    // Merge: base + tenant
-    let merged = deepMerge(baseConfig, tenantConfig, mergeOptions);
+    // Merge: base + target
+    let merged = deepMerge(baseConfig, targetConfig, mergeOptions);
 
     // Add global env
     merged._env = envConfig;
@@ -72,15 +72,15 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
 
     // Run adapters
     for (const adapter of sortedAdapters) {
-      merged = await adapter.resolve(merged, { environment, tenantName });
+      merged = await adapter.resolve(merged, { environment, targetName });
     }
 
     // Run plugins
     for (const plugin of plugins) {
-      merged = plugin.transform(merged, { environment, tenantName });
+      merged = plugin.transform(merged, { environment, targetName });
     }
 
-    result[tenantName] = merged;
+    result[targetName] = merged;
   }
 
   // 6. Write output if requested

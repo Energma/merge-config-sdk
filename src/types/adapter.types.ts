@@ -1,6 +1,6 @@
 export interface AdapterContext {
   environment: string;
-  tenantName: string;
+  targetName: string;
 }
 
 export interface ConfigAdapter {

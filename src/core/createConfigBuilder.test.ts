@@ -7,9 +7,9 @@ const TMP = join(__dirname, '__test_fixtures_builder_pattern__');
 
 beforeAll(() => {
   mkdirSync(join(TMP, '_base'), { recursive: true });
-  writeFileSync(join(TMP, '_base', 'tenantConfiguration.json'), JSON.stringify({ tenantName: 'base' }));
-  mkdirSync(join(TMP, 'tenants', 'acme'), { recursive: true });
-  writeFileSync(join(TMP, 'tenants', 'acme', 'tenantConfiguration.json'), JSON.stringify({ tenantName: 'Acme' }));
+  writeFileSync(join(TMP, '_base', 'targetConfiguration.json'), JSON.stringify({ targetName: 'base' }));
+  mkdirSync(join(TMP, 'targets', 'acme'), { recursive: true });
+  writeFileSync(join(TMP, 'targets', 'acme', 'targetConfiguration.json'), JSON.stringify({ targetName: 'Acme' }));
   mkdirSync(join(TMP, 'env'), { recursive: true });
   writeFileSync(join(TMP, 'env', 'dev.json'), JSON.stringify({ bucket: 'dev' }));
 });
@@ -25,7 +25,7 @@ describe('createConfigBuilder', () => {
       .setEnvironment('dev')
       .build();
 
-    expect(config.acme.tenantConfiguration).toEqual({ tenantName: 'Acme' });
+    expect(config.acme.targetConfiguration).toEqual({ targetName: 'Acme' });
   });
 
   it('chains adapters and plugins', async () => {
@@ -50,11 +50,11 @@ describe('createConfigBuilder', () => {
     expect(config.acme._env).toBeUndefined();
   });
 
-  it('supports setTenant for single tenant build', async () => {
+  it('supports setTarget for single target build', async () => {
     const config = await createConfigBuilder()
       .setConfigDir(TMP)
       .setEnvironment('dev')
-      .setTenant('acme')
+      .setTarget('acme')
       .build();
 
     expect(Object.keys(config)).toEqual(['acme']);

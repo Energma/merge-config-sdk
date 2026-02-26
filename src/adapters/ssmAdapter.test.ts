@@ -16,7 +16,7 @@ describe('ssmAdapter', () => {
   it('resolve returns config unchanged when AWS SDK is not available', async () => {
     const adapter = ssmAdapter({ prefix: '/app/config' });
     const config = { existing: true };
-    const result = await adapter.resolve(config, { environment: 'dev', tenantName: 'test' });
+    const result = await adapter.resolve(config, { environment: 'dev', targetName: 'test' });
     expect(result.existing).toBe(true);
   });
 });

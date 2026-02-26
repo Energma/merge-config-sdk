@@ -20,7 +20,7 @@ export function ssmAdapter(options: SsmAdapterOptions): ConfigAdapter {
         const { SSMClient, GetParametersByPathCommand } = await import('@aws-sdk/client-ssm');
         const client = new SSMClient({ region });
 
-        const ssmPath = `${prefix}/${context.environment}/${context.tenantName}`;
+        const ssmPath = `${prefix}/${context.environment}/${context.targetName}`;
         const command = new GetParametersByPathCommand({
           Path: ssmPath,
           Recursive: true,

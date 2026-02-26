@@ -9,8 +9,8 @@ beforeAll(() => {
   // _base/
   mkdirSync(join(TMP, '_base'), { recursive: true });
   writeFileSync(
-    join(TMP, '_base', 'tenantConfiguration.json'),
-    JSON.stringify({ tenantName: 'base', extraFlags: ['default'] }),
+    join(TMP, '_base', 'targetConfiguration.json'),
+    JSON.stringify({ targetName: 'base', extraFlags: ['default'] }),
   );
   writeFileSync(
     join(TMP, '_base', 'frontendConfiguration.json'),
@@ -26,30 +26,30 @@ beforeAll(() => {
   writeFileSync(join(TMP, 'env', 'dev.json'), JSON.stringify({ s3: 'dev-bucket', apiUrl: 'http://dev.api' }));
   writeFileSync(join(TMP, 'env', 'prod.json'), JSON.stringify({ s3: 'prod-bucket', apiUrl: 'http://prod.api' }));
 
-  // tenants/acme/
-  mkdirSync(join(TMP, 'tenants', 'acme', 'environment'), { recursive: true });
+  // targets/acme/
+  mkdirSync(join(TMP, 'targets', 'acme', 'environment'), { recursive: true });
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'tenantConfiguration.json'),
-    JSON.stringify({ tenantName: 'Acme' }),
+    join(TMP, 'targets', 'acme', 'targetConfiguration.json'),
+    JSON.stringify({ targetName: 'Acme' }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'frontendConfiguration.json'),
+    join(TMP, 'targets', 'acme', 'frontendConfiguration.json'),
     JSON.stringify({ nav: { logo: 'acme.png' } }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'environment', 'dev.json'),
+    join(TMP, 'targets', 'acme', 'environment', 'dev.json'),
     JSON.stringify({ debug: true }),
   );
   writeFileSync(
-    join(TMP, 'tenants', 'acme', 'environment', 'prod.json'),
+    join(TMP, 'targets', 'acme', 'environment', 'prod.json'),
     JSON.stringify({ debug: false }),
   );
 
-  // tenants/beta/
-  mkdirSync(join(TMP, 'tenants', 'beta'), { recursive: true });
+  // targets/beta/
+  mkdirSync(join(TMP, 'targets', 'beta'), { recursive: true });
   writeFileSync(
-    join(TMP, 'tenants', 'beta', 'tenantConfiguration.json'),
-    JSON.stringify({ tenantName: 'Beta' }),
+    join(TMP, 'targets', 'beta', 'targetConfiguration.json'),
+    JSON.stringify({ targetName: 'Beta' }),
   );
 });
 
@@ -58,7 +58,7 @@ afterAll(() => {
 });
 
 describe('buildConfig', () => {
-  it('builds config for all tenants', async () => {
+  it('builds config for all targets', async () => {
     const result = await buildConfig({
       configDir: TMP,
       environment: 'dev',
@@ -67,16 +67,16 @@ describe('buildConfig', () => {
     expect(Object.keys(result).sort()).toEqual(['acme', 'beta']);
   });
 
-  it('merges base + tenant configs correctly', async () => {
+  it('merges base + target configs correctly', async () => {
     const result = await buildConfig({ configDir: TMP, environment: 'dev' });
 
     // Acme overrides logo, inherits everything else from base
-    expect(result.acme.tenantConfiguration).toEqual({ tenantName: 'Acme', extraFlags: ['default'] });
+    expect(result.acme.targetConfiguration).toEqual({ targetName: 'Acme', extraFlags: ['default'] });
     expect(result.acme.frontendConfiguration).toEqual({ nav: { logo: 'acme.png', links: [] } });
     expect(result.acme.backendConfiguration).toEqual({ featureFlags: { darkMode: false } });
   });
 
-  it('applies tenant environment override', async () => {
+  it('applies target environment override', async () => {
     const result = await buildConfig({ configDir: TMP, environment: 'dev' });
     expect(result.acme.environment).toEqual({ dev: { debug: true }, prod: { debug: false } });
   });
@@ -86,11 +86,11 @@ describe('buildConfig', () => {
     expect(result.acme._env).toEqual({ s3: 'dev-bucket', apiUrl: 'http://dev.api' });
   });
 
-  it('builds config for a single tenant', async () => {
+  it('builds config for a single target', async () => {
     const result = await buildConfig({
       configDir: TMP,
       environment: 'dev',
-      tenant: 'acme',
+      target: 'acme',
     });
 
     expect(Object.keys(result)).toEqual(['acme']);
@@ -111,7 +111,7 @@ describe('buildConfig', () => {
     const result = await buildConfig({
       configDir: TMP,
       environment: 'dev',
-      tenant: 'acme',
+      target: 'acme',
       adapters: [
         {
           name: 'second',
@@ -141,7 +141,7 @@ describe('buildConfig', () => {
     const result = await buildConfig({
       configDir: TMP,
       environment: 'dev',
-      tenant: 'acme',
+      target: 'acme',
       plugins: [
         {
           name: 'removeBackend',
@@ -154,6 +154,6 @@ describe('buildConfig', () => {
     });
 
     expect(result.acme.backendConfiguration).toBeUndefined();
-    expect(result.acme.tenantConfiguration).toBeDefined();
+    expect(result.acme.targetConfiguration).toBeDefined();
   });
 });
