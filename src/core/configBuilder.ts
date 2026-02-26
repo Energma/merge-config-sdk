@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { existsSync } from 'node:fs';
 import { loadDirectory, listSubdirectories } from '../loader/directoryLoader';
 import { deepMerge } from './deepMerge';
 import { resolveRefs } from './refResolver';
@@ -13,6 +14,7 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     baseDir = '_base',
     targetsDir = 'targets',
     envDir = 'env',
+    defaultsDir = 'defaults',
     environment,
     target,
     output,
@@ -22,9 +24,12 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     refOptions = {},
   } = options;
 
-  // 1. Load base config
+  // 1. Load base config (auto-detect structured vs flat layout)
   const basePath = join(configDir, baseDir);
-  const baseConfig = await loadDirectory(basePath);
+  const structuredDefaultsPath = join(basePath, defaultsDir);
+  const isStructured = existsSync(structuredDefaultsPath);
+  const defaultsPath = isStructured ? structuredDefaultsPath : basePath;
+  const baseConfig = await loadDirectory(defaultsPath);
 
   // 2. Load global environment config
   let envConfig: Record<string, unknown> = {};

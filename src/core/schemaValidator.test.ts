@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSchemaValue, parseSchema, validateAgainstSchema, loadSchema } from './schemaValidator';
+import { parseSchemaValue, parseSchema, validateAgainstSchema, loadSchema, loadSchemaDirectory } from './schemaValidator';
 import { join } from 'node:path';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -107,7 +107,7 @@ describe('schemaValidator', () => {
       }
     });
 
-    it('loads schema from _schema.json', async () => {
+    it('loads schema from _schema.json (flat mode)', async () => {
       const tmpDir = await mkdtemp(join(tmpdir(), 'schema-test-'));
       try {
         await writeFile(
@@ -119,6 +119,116 @@ describe('schemaValidator', () => {
           name: { type: 'string', required: true },
           enabled: { type: 'boolean', required: false },
         });
+      } finally {
+        await rm(tmpDir, { recursive: true });
+      }
+    });
+
+    it('loads per-section schemas from schemas/ directory (structured mode)', async () => {
+      const tmpDir = await mkdtemp(join(tmpdir(), 'schema-test-'));
+      try {
+        await mkdir(join(tmpDir, 'schemas'), { recursive: true });
+        await writeFile(
+          join(tmpDir, 'schemas', 'app.json'),
+          JSON.stringify({ name: 'string!', version: 'string' }),
+        );
+        await writeFile(
+          join(tmpDir, 'schemas', 'backend.json'),
+          JSON.stringify({ port: 'number!', debug: 'boolean' }),
+        );
+        const result = await loadSchema(tmpDir);
+        expect(result).toEqual({
+          app: {
+            name: { type: 'string', required: true },
+            version: { type: 'string', required: false },
+          },
+          backend: {
+            port: { type: 'number', required: true },
+            debug: { type: 'boolean', required: false },
+          },
+        });
+      } finally {
+        await rm(tmpDir, { recursive: true });
+      }
+    });
+
+    it('structured mode takes priority over flat _schema file', async () => {
+      const tmpDir = await mkdtemp(join(tmpdir(), 'schema-test-'));
+      try {
+        // Both flat and structured exist
+        await writeFile(
+          join(tmpDir, '_schema.json'),
+          JSON.stringify({ flat: 'string!' }),
+        );
+        await mkdir(join(tmpDir, 'schemas'), { recursive: true });
+        await writeFile(
+          join(tmpDir, 'schemas', 'section.json'),
+          JSON.stringify({ structured: 'boolean!' }),
+        );
+        const result = await loadSchema(tmpDir);
+        // Structured should win
+        expect(result).toEqual({
+          section: {
+            structured: { type: 'boolean', required: true },
+          },
+        });
+      } finally {
+        await rm(tmpDir, { recursive: true });
+      }
+    });
+  });
+
+  describe('loadSchemaDirectory', () => {
+    it('returns null when directory does not exist', async () => {
+      const result = await loadSchemaDirectory('/nonexistent/path');
+      expect(result).toBeNull();
+    });
+
+    it('returns null for empty directory', async () => {
+      const tmpDir = await mkdtemp(join(tmpdir(), 'schema-dir-'));
+      try {
+        const result = await loadSchemaDirectory(tmpDir);
+        expect(result).toBeNull();
+      } finally {
+        await rm(tmpDir, { recursive: true });
+      }
+    });
+
+    it('loads multiple schema files and uses filenames as section keys', async () => {
+      const tmpDir = await mkdtemp(join(tmpdir(), 'schema-dir-'));
+      try {
+        await writeFile(
+          join(tmpDir, 'tenantConfig.json'),
+          JSON.stringify({ id: 'string!', name: 'string!' }),
+        );
+        await writeFile(
+          join(tmpDir, 'frontend.json'),
+          JSON.stringify({ theme: 'string', debug: 'boolean' }),
+        );
+        const result = await loadSchemaDirectory(tmpDir);
+        expect(result).toEqual({
+          tenantConfig: {
+            id: { type: 'string', required: true },
+            name: { type: 'string', required: true },
+          },
+          frontend: {
+            theme: { type: 'string', required: false },
+            debug: { type: 'boolean', required: false },
+          },
+        });
+      } finally {
+        await rm(tmpDir, { recursive: true });
+      }
+    });
+
+    it('ignores non-config files', async () => {
+      const tmpDir = await mkdtemp(join(tmpdir(), 'schema-dir-'));
+      try {
+        await writeFile(join(tmpDir, 'app.json'), JSON.stringify({ name: 'string!' }));
+        await writeFile(join(tmpDir, 'README.md'), '# Schemas');
+        await writeFile(join(tmpDir, '.gitkeep'), '');
+        const result = await loadSchemaDirectory(tmpDir);
+        expect(Object.keys(result!)).toEqual(['app']);
       } finally {
         await rm(tmpDir, { recursive: true });
       }

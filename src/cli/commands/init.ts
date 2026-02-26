@@ -54,9 +54,10 @@ async function initProject(): Promise<void> {
   await writeFile(configFilePath, configContent, 'utf-8');
   createdFiles.push(configFilePath);
 
-  // Create directory structure
+  // Create directory structure (structured layout: schemas/ + defaults/)
   const dirs = [
-    join(cwd, 'configs', '_base'),
+    join(cwd, 'configs', '_base', 'schemas'),
+    join(cwd, 'configs', '_base', 'defaults'),
     join(cwd, 'configs', 'targets'),
     join(cwd, 'configs', 'env'),
   ];
@@ -64,9 +65,9 @@ async function initProject(): Promise<void> {
     await mkdir(dir, { recursive: true });
   }
 
-  // Copy schema template
+  // Copy schema template into schemas/
   const schemaContent = await readFile(join(projectTemplateDir, '_schema.yaml'), 'utf-8');
-  const schemaPath = join(cwd, 'configs', '_base', '_schema.yaml');
+  const schemaPath = join(cwd, 'configs', '_base', 'schemas', 'app.yaml');
   await writeFile(schemaPath, schemaContent, 'utf-8');
   createdFiles.push(schemaPath);
 
@@ -84,8 +85,8 @@ async function initProject(): Promise<void> {
     console.log(`  + ${file}`);
   }
   console.log('\nNext steps:');
-  console.log('  1. Edit configs/_base/_schema.yaml to define your config schema');
-  console.log('  2. Add base config files in configs/_base/');
+  console.log('  1. Add schema files in configs/_base/schemas/');
+  console.log('  2. Add default config files in configs/_base/defaults/');
   console.log('  3. Run: config-merge-sdk init target <name>');
 }
 

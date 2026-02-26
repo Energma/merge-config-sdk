@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, statSync } from 'node:fs';
+import { join, basename, extname } from 'node:path';
 import { loadFile } from '../loader/fileLoader';
 
 export interface SchemaField {
@@ -115,8 +116,47 @@ export function validateAgainstSchema(
 }
 
 const SCHEMA_FILE_NAMES = ['_schema.yaml', '_schema.yml', '_schema.json'];
+const SUPPORTED_SCHEMA_EXTENSIONS = new Set(['.json', '.yaml', '.yml']);
 
-export async function loadSchema(baseDir: string): Promise<SchemaNode | null> {
+/**
+ * Load per-section schema files from a directory.
+ * Each file's basename becomes a top-level section key in the combined schema.
+ * e.g., schemas/tenantConfiguration.yaml → { tenantConfiguration: { ...parsed schema... } }
+ */
+export async function loadSchemaDirectory(schemasDir: string): Promise<SchemaNode | null> {
+  if (!existsSync(schemasDir)) return null;
+
+  const entries = readdirSync(schemasDir);
+  const schemaFiles = entries.filter((entry) => {
+    const fullPath = join(schemasDir, entry);
+    return statSync(fullPath).isFile() && SUPPORTED_SCHEMA_EXTENSIONS.has(extname(entry).toLowerCase());
+  });
+
+  if (schemaFiles.length === 0) return null;
+
+  const combined: SchemaNode = {};
+
+  for (const file of schemaFiles) {
+    const sectionKey = basename(file, extname(file));
+    const raw = await loadFile(join(schemasDir, file));
+    combined[sectionKey] = parseSchema(raw as Record<string, unknown>);
+  }
+
+  return combined;
+}
+
+/**
+ * Load schema with auto-detection:
+ * 1. If schemasDir exists → load per-section files from it (structured mode)
+ * 2. Else → look for single _schema.yaml/yml/json in baseDir (flat mode)
+ */
+export async function loadSchema(baseDir: string, schemasDir: string = 'schemas'): Promise<SchemaNode | null> {
+  // Try structured mode first
+  const structuredPath = join(baseDir, schemasDir);
+  const structuredSchema = await loadSchemaDirectory(structuredPath);
+  if (structuredSchema) return structuredSchema;
+
+  // Fallback to flat mode: single _schema file
   for (const name of SCHEMA_FILE_NAMES) {
     const filePath = join(baseDir, name);
     if (existsSync(filePath)) {

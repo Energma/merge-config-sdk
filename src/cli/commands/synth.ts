@@ -1,5 +1,6 @@
 import type { CAC } from 'cac';
 import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 import { loadDirectory, listSubdirectories } from '../../loader/directoryLoader';
 import { loadConfigFile } from '../configFile';
 import { loadSchema, validateAgainstSchema } from '../../core/schemaValidator';
@@ -57,23 +58,36 @@ export function registerSynthCommand(cli: CAC): void {
       const configDir = options.config || fileConfig.configDir || './configs';
       const baseDir = options.baseDir || fileConfig.baseDir || '_base';
       const targetsDir = options.targetsDir || fileConfig.targetsDir || 'targets';
+      const defaultsDirName = fileConfig.defaultsDir || 'defaults';
+      const schemasDirName = fileConfig.schemasDir || 'schemas';
 
       const basePath = join(configDir, baseDir);
       const targetsPath = join(configDir, targetsDir);
 
+      // Auto-detect structured vs flat layout
+      const structuredDefaultsPath = join(basePath, defaultsDirName);
+      const isStructured = existsSync(structuredDefaultsPath);
+      const defaultsPath = isStructured ? structuredDefaultsPath : basePath;
+
       try {
         console.log('Synthesizing config structure...\n');
 
+        if (isStructured) {
+          console.log(`  Structured layout detected (${defaultsDirName}/ + ${schemasDirName}/)\n`);
+        }
+
         // Load base config (defaults)
-        const baseConfig = await loadDirectory(basePath);
-        console.log(`Base schema loaded from ${basePath}`);
+        const baseConfig = await loadDirectory(defaultsPath);
+        console.log(`Base defaults loaded from ${defaultsPath}`);
         const baseKeys = Object.keys(baseConfig);
         console.log(`  Sections: ${baseKeys.join(', ')}\n`);
 
-        // Try to load explicit schema
-        const schema = await loadSchema(basePath);
+        // Try to load explicit schema (auto-detects structured vs flat)
+        const schema = await loadSchema(basePath, schemasDirName);
         if (schema) {
-          console.log('  Schema file found - validating types + required fields\n');
+          const schemaKeys = Object.keys(schema);
+          console.log(`  Schema loaded - validating types + required fields`);
+          console.log(`  Schema sections: ${schemaKeys.join(', ')}\n`);
         }
 
         // Validate each target

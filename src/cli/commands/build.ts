@@ -19,6 +19,8 @@ export function registerBuildCommand(cli: CAC): void {
       const baseDir = fileConfig.baseDir;
       const targetsDir = fileConfig.targetsDir;
       const envDir = fileConfig.envDir;
+      const defaultsDir = fileConfig.defaultsDir;
+      const schemasDir = fileConfig.schemasDir;
 
       if (!env) {
         console.error('Error: --env is required (or set environment in config-merge-sdk.config.js)');
@@ -34,6 +36,8 @@ export function registerBuildCommand(cli: CAC): void {
           baseDir,
           targetsDir,
           envDir,
+          defaultsDir,
+          schemasDir,
         });
 
         const targetCount = Object.keys(result).length;

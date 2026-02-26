@@ -3,7 +3,7 @@ export { deepMerge } from './core/deepMerge';
 export { resolveRefs } from './core/refResolver';
 export { buildConfig } from './core/configBuilder';
 export { createConfigBuilder } from './core/createConfigBuilder';
-export { parseSchema, validateAgainstSchema, loadSchema } from './core/schemaValidator';
+export { parseSchema, validateAgainstSchema, loadSchema, loadSchemaDirectory } from './core/schemaValidator';
 
 // Types
 export type { DeepMergeOptions, ArrayMergeStrategy } from './types/merge.types';

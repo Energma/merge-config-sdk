@@ -157,3 +157,63 @@ describe('buildConfig', () => {
     expect(result.acme.targetConfiguration).toBeDefined();
   });
 });
+
+// ---- Structured layout tests ----
+const TMP_STRUCTURED = join(__dirname, '__test_fixtures_structured__');
+
+describe('buildConfig (structured layout)', () => {
+  beforeAll(() => {
+    // _base/defaults/
+    mkdirSync(join(TMP_STRUCTURED, '_base', 'defaults'), { recursive: true });
+    writeFileSync(
+      join(TMP_STRUCTURED, '_base', 'defaults', 'app.json'),
+      JSON.stringify({ appName: 'BaseApp', debug: false }),
+    );
+    writeFileSync(
+      join(TMP_STRUCTURED, '_base', 'defaults', 'backend.json'),
+      JSON.stringify({ port: 3000, host: 'localhost' }),
+    );
+
+    // _base/schemas/
+    mkdirSync(join(TMP_STRUCTURED, '_base', 'schemas'), { recursive: true });
+    writeFileSync(
+      join(TMP_STRUCTURED, '_base', 'schemas', 'app.json'),
+      JSON.stringify({ appName: 'string!', debug: 'boolean' }),
+    );
+
+    // env/
+    mkdirSync(join(TMP_STRUCTURED, 'env'), { recursive: true });
+    writeFileSync(join(TMP_STRUCTURED, 'env', 'dev.json'), JSON.stringify({ region: 'us-east-1' }));
+
+    // targets/alpha/
+    mkdirSync(join(TMP_STRUCTURED, 'targets', 'alpha'), { recursive: true });
+    writeFileSync(
+      join(TMP_STRUCTURED, 'targets', 'alpha', 'app.json'),
+      JSON.stringify({ appName: 'AlphaApp' }),
+    );
+  });
+
+  afterAll(() => {
+    rmSync(TMP_STRUCTURED, { recursive: true, force: true });
+  });
+
+  it('auto-detects structured layout and loads from defaults/', async () => {
+    const result = await buildConfig({
+      configDir: TMP_STRUCTURED,
+      environment: 'dev',
+    });
+
+    expect(Object.keys(result)).toEqual(['alpha']);
+    // Should merge base defaults + target override
+    expect(result.alpha.app).toEqual({ appName: 'AlphaApp', debug: false });
+    expect(result.alpha.backend).toEqual({ port: 3000, host: 'localhost' });
+  });
+
+  it('includes global env config', async () => {
+    const result = await buildConfig({
+      configDir: TMP_STRUCTURED,
+      environment: 'dev',
+    });
+    expect(result.alpha._env).toEqual({ region: 'us-east-1' });
+  });
+});

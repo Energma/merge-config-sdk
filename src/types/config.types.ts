@@ -7,6 +7,8 @@ export interface BuildConfigOptions {
   baseDir?: string;       // default: '_base'
   targetsDir?: string;    // default: 'targets'
   envDir?: string;        // default: 'env'
+  schemasDir?: string;    // default: 'schemas' (inside baseDir)
+  defaultsDir?: string;   // default: 'defaults' (inside baseDir)
   environment: string;
   target?: string;        // build only this target
   output?: string;        // write to file path

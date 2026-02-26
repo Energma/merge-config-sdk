@@ -29,6 +29,16 @@ export class ConfigBuilder {
     return this;
   }
 
+  setSchemasDir(dir: string): this {
+    this.options.schemasDir = dir;
+    return this;
+  }
+
+  setDefaultsDir(dir: string): this {
+    this.options.defaultsDir = dir;
+    return this;
+  }
+
   setEnvironment(env: string): this {
     this.options.environment = env;
     return this;
@@ -78,6 +88,8 @@ export class ConfigBuilder {
       baseDir: this.options.baseDir,
       targetsDir: this.options.targetsDir,
       envDir: this.options.envDir,
+      schemasDir: this.options.schemasDir,
+      defaultsDir: this.options.defaultsDir,
       target: this.options.target,
       output: this.options.output,
       adapters: this._adapters,

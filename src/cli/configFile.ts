@@ -7,6 +7,8 @@ export interface ConfigFileOptions {
   baseDir?: string;
   targetsDir?: string;
   envDir?: string;
+  schemasDir?: string;
+  defaultsDir?: string;
   environment?: string;
   output?: string;
 }
