@@ -12,10 +12,11 @@ export interface BuildConfigOptions {
   environment: string;
   target?: string;        // build only this target
   output?: string;        // write to file path
+  flat?: boolean;         // output unwrapped config when single target (no target key wrapper)
   adapters?: ConfigAdapter[];
   plugins?: ConfigPlugin[];
   mergeOptions?: DeepMergeOptions;
-  refOptions?: { strict?: boolean };
+  refOptions?: { strict?: boolean; maxDepth?: number; basePath?: string };
 }
 
 export type ConfigOutput = Record<string, Record<string, unknown>>;

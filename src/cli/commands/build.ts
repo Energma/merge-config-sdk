@@ -9,6 +9,7 @@ export function registerBuildCommand(cli: CAC): void {
     .option('--config <dir>', 'Config directory')
     .option('--output <path>', 'Output file path')
     .option('--target <name>', 'Build only this target')
+    .option('--flat', 'Output flat config (no target wrapper) when building single target')
     .action(async (options) => {
       const fileConfig = await loadConfigFile();
 
@@ -16,6 +17,7 @@ export function registerBuildCommand(cli: CAC): void {
       const configDir = options.config || fileConfig.configDir || './configs';
       const output = options.output || fileConfig.output || './full-app.config.json';
       const target = options.target;
+      const flat = options.flat !== undefined ? options.flat : fileConfig.flat;
       const baseDir = fileConfig.baseDir;
       const targetsDir = fileConfig.targetsDir;
       const envDir = fileConfig.envDir;
@@ -33,6 +35,7 @@ export function registerBuildCommand(cli: CAC): void {
           environment: env,
           output,
           target,
+          flat,
           baseDir,
           targetsDir,
           envDir,
@@ -41,7 +44,8 @@ export function registerBuildCommand(cli: CAC): void {
         });
 
         const targetCount = Object.keys(result).length;
-        console.log(`Built config for ${targetCount} target(s) -> ${output}`);
+        const flatMsg = flat && targetCount === 1 ? ' (flat output)' : '';
+        console.log(`Built config for ${targetCount} target(s) -> ${output}${flatMsg}`);
       } catch (e) {
         console.error(`Build failed: ${(e as Error).message}`);
         process.exit(1);

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { loadDirectory, listSubdirectories } from '../loader/directoryLoader';
 import { deepMerge } from './deepMerge';
 import { resolveRefs } from './refResolver';
+import { resolveFileRefs } from './fileRefResolver';
 import type { BuildConfigOptions, ConfigOutput } from '../types/config.types';
 import { loadFile } from '../loader/fileLoader';
 
@@ -18,6 +19,7 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     environment,
     target,
     output,
+    flat = false,
     adapters = [],
     plugins = [],
     mergeOptions = {},
@@ -72,8 +74,14 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     // Add global env
     merged._env = envConfig;
 
-    // Resolve $refs
+    // Resolve variable $refs (e.g., $env.apiUrl)
     merged = resolveRefs(merged, refOptions) as Record<string, unknown>;
+
+    // Resolve file $refs (e.g., { "$ref": "./file.json" })
+    merged = await resolveFileRefs(merged, {
+      basePath: targetPath,
+      ...refOptions,
+    }) as Record<string, unknown>;
 
     // Run adapters
     for (const adapter of sortedAdapters) {
@@ -88,10 +96,18 @@ export async function buildConfig(options: BuildConfigOptions): Promise<ConfigOu
     result[targetName] = merged;
   }
 
-  // 6. Write output if requested
+  // 6. Handle flat output for single target builds
+  let finalResult: ConfigOutput | Record<string, unknown> = result;
+  
+  if (flat && targetNames.length === 1) {
+    // Unwrap single target: { "default": {...} } -> {...}
+    finalResult = result[targetNames[0]];
+  }
+
+  // 7. Write output if requested
   if (output) {
     await mkdir(dirname(output), { recursive: true });
-    await writeFile(output, JSON.stringify(result, null, 2), 'utf-8');
+    await writeFile(output, JSON.stringify(finalResult, null, 2), 'utf-8');
   }
 
   return result;

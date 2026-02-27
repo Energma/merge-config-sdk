@@ -11,6 +11,7 @@ export interface ConfigFileOptions {
   defaultsDir?: string;
   environment?: string;
   output?: string;
+  flat?: boolean;
 }
 
 const CONFIG_FILE_NAMES = [
