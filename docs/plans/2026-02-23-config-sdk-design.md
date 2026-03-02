@@ -1,16 +1,16 @@
 # Config Merge SDK Design Document
 
 **Date:** 2026-02-23
-**Project:** `@homestory/config-merge-sdk`
+**Project:** `@energma/config-merge-sdk`
 **Location:** `/home/oblong/Client/config-merge-sdk/`
 
 ---
 
 ## 1. Problem Statement
 
-HomeStory operates two config systems across its platform:
+energma operates two config systems across its platform:
 
-- **Legacy (`homestory-platform`):** Express/Expresso-based with runtime merge, template interpolation (`{% %}`), AWS SSM overlay, 12 tenants, 90+ routes, 50+ services. Deeply nested, tightly coupled to the Expresso framework.
+- **Legacy (`energma-platform`):** Express/Expresso-based with runtime merge, template interpolation (`{% %}`), AWS SSM overlay, 12 tenants, 90+ routes, 50+ services. Deeply nested, tightly coupled to the Expresso framework.
 - **Playground (`next-playground-rc`):** Build-time `deepMerge` with `filterConfigPlugin`, 9 tenants, clean but limited in scope (support page only). Not reusable outside the Next.js workspace.
 
 Neither system is standalone, reusable, or suitable as a foundation for a multi-app monorepo. We need a single, framework-agnostic config library that:
@@ -27,7 +27,7 @@ Neither system is standalone, reusable, or suitable as a foundation for a multi-
 ## 2. Architecture Overview
 
 ```
-@homestory/config-merge-sdk
+@energma/config-merge-sdk
 ├── Core Engine      ── deepMerge + $ref resolution + config builder
 ├── Loaders          ── JSON + YAML file/directory loading
 ├── Adapters         ── Pluggable secret providers (SSM, .env, custom callback)
@@ -189,7 +189,7 @@ interface AdapterContext {
 **SSM Adapter** (AWS Systems Manager Parameter Store):
 ```typescript
 ssmAdapter({
-  prefix: '/frontend-homestory-ssm',
+  prefix: '/frontend-energma-ssm',
   region: 'us-east-1',
   assumeRole: true,
   roleArn: 'arn:aws:iam::...',
@@ -199,7 +199,7 @@ ssmAdapter({
 **Env Adapter** (process.env / .env files):
 ```typescript
 envAdapter({
-  prefix: 'HOMESTORY_',        // Only reads env vars with this prefix
+  prefix: 'energma_',        // Only reads env vars with this prefix
   dotenvPath: '.env.local',    // Optional .env file
 })
 ```
@@ -361,7 +361,7 @@ Tenant blueprint files live in the package at `src/cli/templates/tenant/` and co
 ### 10.1 Simple Usage
 
 ```typescript
-import { buildConfig } from '@homestory/config-merge-sdk';
+import { buildConfig } from '@energma/config-merge-sdk';
 
 const config = await buildConfig({
   configDir: './configs',
@@ -376,15 +376,15 @@ const config = await buildConfig({
 ### 10.2 Builder Pattern (Advanced)
 
 ```typescript
-import { createConfigBuilder, ssmAdapter, envAdapter, filterPlugin } from '@homestory/config-merge-sdk';
+import { createConfigBuilder, ssmAdapter, envAdapter, filterPlugin } from '@energma/config-merge-sdk';
 
 const builder = createConfigBuilder()
   .setConfigDir('./configs')
   .setBase('_base')
   .setTenantsDir('tenants')
   .setEnvironment('prod')
-  .addAdapter(ssmAdapter({ prefix: '/frontend-homestory-ssm' }))
-  .addAdapter(envAdapter({ prefix: 'HOMESTORY_' }))
+  .addAdapter(ssmAdapter({ prefix: '/frontend-energma-ssm' }))
+  .addAdapter(envAdapter({ prefix: 'energma_' }))
   .addPlugin(filterPlugin({ include: ['frontendConfiguration'] }))
   .enableValidation()
   .setOutput('./full-app.config.json');
@@ -420,7 +420,7 @@ const config = await buildConfig({
 
 ```json
 {
-  "name": "@homestory/config-merge-sdk",
+  "name": "@energma/config-merge-sdk",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -465,7 +465,7 @@ const config = await buildConfig({
 | `src/env/{env}.json` | `configs/env/{env}.yaml` |
 | `full-app.config.json` output | Same output format, configurable path |
 
-### From `homestory-platform/app/configs`:
+### From `energma-platform/app/configs`:
 
 | Current | New SDK Equivalent |
 |---------|-------------------|
@@ -508,7 +508,7 @@ const config = await buildConfig({
 
 ## 14. Success Criteria
 
-1. Both existing config systems (`homestory-platform` + `next-playground-rc`) can be migrated to use this SDK
+1. Both existing config systems (`energma-platform` + `next-playground-rc`) can be migrated to use this SDK
 2. Adding a new tenant takes < 1 minute via `config-merge-sdk init tenant`
 3. Adding a new app to the monorepo with its own config schema takes < 5 minutes
 4. Zero framework coupling - works with Next.js, Express, standalone scripts

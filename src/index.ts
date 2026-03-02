@@ -13,11 +13,11 @@ export type { ConfigPlugin, PluginContext } from './types/plugin.types';
 export type { RefResolverOptions } from './core/refResolver';
 export type { SchemaField, SchemaNode, SchemaError, SchemaValidationResult } from './core/schemaValidator';
 
-// Adapters (also available via @homestory/config-merge-sdk/adapters)
+// Adapters (also available via @energma/config-merge-sdk/adapters)
 export { envAdapter } from './adapters/envAdapter';
 export { customAdapter } from './adapters/customAdapter';
 export { ssmAdapter } from './adapters/ssmAdapter';
 
-// Plugins (also available via @homestory/config-merge-sdk/plugins)
+// Plugins (also available via @energma/config-merge-sdk/plugins)
 export { filterPlugin } from './plugins/filterPlugin';
 export { flattenPlugin } from './plugins/flattenPlugin';
