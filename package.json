@@ -1,11 +1,22 @@
 {
-  "name": "@homestory/config-merge-sdk",
-  "version": "0.0.1",
+  "name": "@energma/config-merge-sdk",
+  "version": "1.0.0",
   "description": "Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref resolution, pluggable adapters, and CLI scaffolding.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Energma/merge-config-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/Energma/merge-config-sdk/issues"
+  },
+  "keywords": ["config", "merge", "sdk", "multi-tenant", "hierarchical"],
+  "publishConfig": {
+  "access": "public"
+  },
   "bin": {
     "config-merge-sdk": "./dist/cli.mjs"
   },
@@ -60,7 +71,9 @@
   },
   "files": [
     "dist",
-    "templates"
+    "templates",
+    "README.md",
+    "LICENSE"
   ],
   "license": "MIT",
   "engines": {

@@ -28,7 +28,7 @@ config-merge-sdk synth
 ### Programmatic Usage
 
 ```javascript
-import { buildConfig } from '@homestory/config-merge-sdk';
+import { buildConfig } from '@energma/config-merge-sdk';
 
 const config = await buildConfig({
   configDir: './configs',
@@ -146,7 +146,7 @@ Fetch configuration from external sources.
 
 **Example**:
 ```javascript
-import { buildConfig, envAdapter } from '@homestory/config-merge-sdk';
+import { buildConfig, envAdapter } from '@energma/config-merge-sdk';
 
 await buildConfig({
   configDir: './configs',
@@ -172,7 +172,7 @@ Transform configuration after merging.
 
 **Example**:
 ```javascript
-import { buildConfig, filterPlugin } from '@homestory/config-merge-sdk/plugins';
+import { buildConfig, filterPlugin } from '@energma/config-merge-sdk/plugins';
 
 await buildConfig({
   configDir: './configs',
@@ -347,7 +347,7 @@ config-merge-sdk build --target my-app --env dev
 3. **Build script**
    ```javascript
    // scripts/build-config.js
-   const { buildConfig } = require('@homestory/config-merge-sdk');
+   const { buildConfig } = require('@energma/config-merge-sdk');
    
    async function build() {
      const result = await buildConfig({
@@ -377,7 +377,7 @@ config-merge-sdk build --target my-app --env dev
 ### Testing Configurations
 
 ```javascript
-const { buildConfig } = require('@homestory/config-merge-sdk');
+const { buildConfig } = require('@energma/config-merge-sdk');
 const assert = require('assert');
 
 async function test() {
@@ -563,7 +563,7 @@ Don't commit:
 
 ```javascript
 // next.config.js
-const { buildConfig } = require('@homestory/config-merge-sdk');
+const { buildConfig } = require('@energma/config-merge-sdk');
 
 async function getConfig() {
   const result = await buildConfig({
@@ -590,7 +590,7 @@ module.exports = async () => {
 
 ```javascript
 // server.js
-const { buildConfig } = require('@homestory/config-merge-sdk');
+const { buildConfig } = require('@energma/config-merge-sdk');
 
 async function startServer() {
   const result = await buildConfig({

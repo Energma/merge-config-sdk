@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Build `@homestory/config-merge-sdk` - a standalone, framework-agnostic TypeScript library + CLI for hierarchical multi-tenant config merging with $ref resolution, pluggable secret adapters, schema validation, and tenant scaffolding.
+**Goal:** Build `@energma/config-merge-sdk` - a standalone, framework-agnostic TypeScript library + CLI for hierarchical multi-tenant config merging with $ref resolution, pluggable secret adapters, schema validation, and tenant scaffolding.
 
 **Architecture:** Pure TypeScript library with zero required runtime dependencies for the core merge engine. Optional peer deps for YAML parsing (`yaml`), validation (`zod`), secrets (`@aws-sdk/client-ssm`), and CLI (`cac`). Built with Vite/Rollup producing dual ESM+CJS bundles. The library exposes a programmatic API (`buildConfig`, `createConfigBuilder`) and a CLI binary (`config-merge-sdk`).
 
@@ -33,7 +33,7 @@ git init
 
 ```json
 {
-  "name": "@homestory/config-merge-sdk",
+  "name": "@energma/config-merge-sdk",
   "version": "0.0.1",
   "description": "Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref resolution, pluggable adapters, and CLI scaffolding.",
   "type": "module",
@@ -189,7 +189,7 @@ dist/
 **Step 7: Create src/index.ts (empty barrel)**
 
 ```typescript
-// @homestory/config-merge-sdk
+// @energma/config-merge-sdk
 // Framework-agnostic hierarchical config merge SDK
 export {};
 ```
@@ -1983,12 +1983,12 @@ export type { ConfigAdapter, AdapterContext } from './types/adapter.types';
 export type { ConfigPlugin, PluginContext } from './types/plugin.types';
 export type { RefResolverOptions } from './core/refResolver';
 
-// Adapters (also available via @homestory/config-merge-sdk/adapters)
+// Adapters (also available via @energma/config-merge-sdk/adapters)
 export { envAdapter } from './adapters/envAdapter';
 export { customAdapter } from './adapters/customAdapter';
 export { ssmAdapter } from './adapters/ssmAdapter';
 
-// Plugins (also available via @homestory/config-merge-sdk/plugins)
+// Plugins (also available via @energma/config-merge-sdk/plugins)
 export { filterPlugin } from './plugins/filterPlugin';
 export { flattenPlugin } from './plugins/flattenPlugin';
 ```

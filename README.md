@@ -16,7 +16,7 @@ Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref
 ## Installation
 
 ```bash
-npm install @homestory/config-merge-sdk
+npm install @energma/config-merge-sdk
 ```
 
 ## Quick Start
@@ -75,7 +75,7 @@ npx config-merge-sdk build --env dev --target my-app
 ### Programmatic API
 
 ```javascript
-import { buildConfig } from '@homestory/config-merge-sdk';
+import { buildConfig } from '@energma/config-merge-sdk';
 
 const result = await buildConfig({
   configDir: './configs',
@@ -93,7 +93,7 @@ console.log(result['my-app']); // Built configuration
 ### Deep Merge
 
 ```javascript
-import { deepMerge } from '@homestory/config-merge-sdk';
+import { deepMerge } from '@energma/config-merge-sdk';
 
 const base = { 
   features: { auth: true },
@@ -125,7 +125,7 @@ Reference other files:
 Resolve references:
 
 ```javascript
-import { resolveRefs } from '@homestory/config-merge-sdk';
+import { resolveRefs } from '@energma/config-merge-sdk';
 
 const resolved = resolveRefs(config, {
   basePath: './configs/targets/my-app'
@@ -137,7 +137,7 @@ const resolved = resolveRefs(config, {
 #### Environment Variables Adapter
 
 ```javascript
-import { buildConfig, envAdapter } from '@homestory/config-merge-sdk';
+import { buildConfig, envAdapter } from '@energma/config-merge-sdk';
 
 const result = await buildConfig({
   configDir: './configs',
@@ -158,7 +158,7 @@ const result = await buildConfig({
 #### AWS SSM Adapter
 
 ```javascript
-import { ssmAdapter } from '@homestory/config-merge-sdk/adapters';
+import { ssmAdapter } from '@energma/config-merge-sdk/adapters';
 
 const result = await buildConfig({
   configDir: './configs',
@@ -197,7 +197,7 @@ const result = await buildConfig({
 #### Filter Plugin
 
 ```javascript
-import { buildConfig, filterPlugin } from '@homestory/config-merge-sdk/plugins';
+import { buildConfig, filterPlugin } from '@energma/config-merge-sdk/plugins';
 
 const result = await buildConfig({
   configDir: './configs',
@@ -213,7 +213,7 @@ const result = await buildConfig({
 #### Flatten Plugin
 
 ```javascript
-import { flattenPlugin } from '@homestory/config-merge-sdk/plugins';
+import { flattenPlugin } from '@energma/config-merge-sdk/plugins';
 
 const result = await buildConfig({
   configDir: './configs',
@@ -454,7 +454,7 @@ Resolve $ref references in config.
 
 ```javascript
 // Build script using config-merge-sdk
-const { buildConfig } = require('@homestory/config-merge-sdk');
+const { buildConfig } = require('@energma/config-merge-sdk');
 
 async function build() {
   const result = await buildConfig({
