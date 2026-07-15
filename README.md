@@ -1,6 +1,20 @@
-# Config Merge SDK
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Energma/merge-config-sdk/main/logo.png" alt="logo" width="400" />
+</p>
 
-Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref resolution, pluggable adapters, and CLI scaffolding.
+<h1 align="center">Config Merge SDK</h1>
+
+<p align="center">
+  Framework-agnostic hierarchical config merge SDK with multi-tenant support, $ref resolution, pluggable adapters, and CLI scaffolding.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/Energma/merge-config-sdk" alt="Last Commit" />
+  <img src="https://img.shields.io/github/stars/Energma/merge-config-sdk" alt="GitHub Stars" />
+  <img src="https://img.shields.io/github/issues/Energma/merge-config-sdk" alt="GitHub Issues" />
+  <img src="https://img.shields.io/github/contributors/Energma/merge-config-sdk" alt="Contributors" />
+  <img src="https://img.shields.io/npm/v/@energma/config-merge-sdk" alt="npm Release" />
+</p>
 
 ## Features
 
